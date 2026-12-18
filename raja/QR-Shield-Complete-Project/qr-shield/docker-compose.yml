@@ -1,0 +1,15 @@
+services:
+  qr-shield:
+    build: .
+    ports:
+      - "127.0.0.1:5000:5000"
+    env_file:
+      - .env
+    environment:
+      # Explicit path keeps the DB inside the named volume regardless of BASE_DIR.
+      - DATABASE=/app/instance/qr_shield.sqlite3
+    volumes:
+      - qr_shield_data:/app/instance
+    restart: unless-stopped
+volumes:
+  qr_shield_data:

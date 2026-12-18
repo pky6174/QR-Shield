@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Certificate · Scan #{{ record.id }} · QR Shield{% endblock %}
+
+{% block content %}
+{% set r = record.result %}
+{% set verdict = r.threat_intelligence.verdict %}
+{% set level   = r.risk_level %}
+
+{# ── Colour tokens based on risk ── #}
+{% if level == "Known Malicious" or level == "High" %}
+  {% set cert_class = "cert-danger" %}
+  {% set badge_icon = "✕" %}
+  {% set badge_label = "UNSAFE" %}
+{% elif level == "Medium" %}
+  {% set cert_class = "cert-warn" %}
+  {% set badge_icon = "⚠" %}
+  {% set badge_label = "CAUTION" %}
+{% elif level == "Low" %}
+  {% set cert_class = "cert-low" %}
+  {% set badge_icon = "〜" %}
+  {% set badge_label = "LOW RISK" %}
+{% else %}
+  {% set cert_class = "cert-safe" %}
+  {% set badge_icon = "✓" %}
+  {% set badge_label = "CLEAR" %}
+{% endif %}
+
+<div class="cert-actions no-print">
+  <a class="back" href="{{ url_for('scan_detail', scan_id=record.id) }}">← Back to report</a>
+  <button class="button primary" onclick="window.print()">🖨 Print / Save as PDF</button>
+</div>
+
+{# ══════════════════════════════════════════════════════════
+   CERTIFICATE CARD
+══════════════════════════════════════════════════════════ #}
+<div class="cert-wrap {{ cert_class }}">
+
+  {# ── Header band ── #}
+  <div class="cert-header">
+    <div class="cert-logo">
+      <span class="cert-logo-icon">⬡</span>
+      <span class="cert-logo-text">QR <strong>SHIELD</strong></span>
+    </div>
+    <div class="cert-title-block">
+      <div class="cert-eyebrow">SECURITY ANALYSIS CERTIFICATE</div>
+      <div class="cert-id">Report #{{ record.id }}</div>
+    </div>
+    <div class="cert-badge">
+      <span class="cert-badge-icon">{{ badge_icon }}</span>
+      <span class="cert-badge-label">{{ badge_label }}</span>
+    </div>
+  </div>
+
+  {# ── Divider ── #}
+  <div class="cert-rule"></div>
+
+  {# ── Score ring + content ── #}
+  <div class="cert-body">
+
+    {# Score dial #}
+    <div class="cert-dial-wrap">
+      <svg class="cert-dial" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff18" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none"
+          class="cert-dial-arc"
+          stroke-width="10"
+          stroke-linecap="round"
+          stroke-dasharray="{{ (r.risk_score / 100 * 314) | int }} 314"
+          transform="rotate(-90 60 60)"/>
+        <text x="60" y="55" text-anchor="middle" class="cert-dial-score">{{ r.risk_score }}</text>
+        <text x="60" y="72" text-anchor="middle" class="cert-dial-max">/100</text>
+      </svg>
+      <div class="cert-risk-level">{{ level }}</div>
+    </div>
+
+    {# Details column #}
+    <div class="cert-details">
+      <div class="cert-field">
+        <span class="cert-field-label">Scan Date &amp; Time</span>
+        <span class="cert-field-value">{{ record.created_at[:19].replace("T", " ") }} UTC</span>
+      </div>
+      <div class="cert-field">
+        <span class="cert-field-label">Source</span>
+        <span class="cert-field-value">{{ record.source | replace("_", " ") | title }}</span>
+      </div>
+      <div class="cert-field">
+        <span class="cert-field-label">Content Type</span>
+        <span class="cert-field-value">{{ r.content_type | title }}</span>
+      </div>
+      {% if r.domain %}
+      <div class="cert-field">
+        <span class="cert-field-label">Domain</span>
+        <span class="cert-field-value cert-mono">{{ r.domain }}</span>
+      </div>
+      {% endif %}
+      <div class="cert-field cert-field-full">
+        <span class="cert-field-label">Decoded Content</span>
+        <span class="cert-field-value cert-mono cert-break">{{ r.original_content }}</span>
+      </div>
+      <div class="cert-field">
+        <span class="cert-field-label">Threat Intelligence</span>
+        <span class="cert-field-value">
+          {{ r.threat_intelligence.provider }} &nbsp;·&nbsp;
+          <strong>{{ r.threat_intelligence.verdict | replace("_", " ") | upper }}</strong>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  {# ── Findings table ── #}
+  <div class="cert-rule"></div>
+  <div class="cert-findings-title">FINDINGS</div>
+  <div class="cert-findings">
+    {% for f in r.findings %}
+    <div class="cert-finding sev-{{ f.severity }}">
+      <span class="cert-sev-pill">{{ f.severity | upper }}</span>
+      <div>
+        <div class="cert-finding-title">{{ f.title }}</div>
+        <div class="cert-finding-detail">{{ f.detail }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {# ── Footer ── #}
+  <div class="cert-rule"></div>
+  <div class="cert-footer">
+    <div class="cert-disclaimer">
+      This certificate documents automated heuristic analysis only.
+      A low score does not guarantee safety. QR Shield never opens scanned links.
+    </div>
+    <div class="cert-seal">
+      <div class="cert-seal-ring">
+        <span class="cert-seal-inner">QR<br>SHIELD</span>
+      </div>
+    </div>
+  </div>
+
+</div>{# /cert-wrap #}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow">DEFENSIVE SECURITY TOOL</div>
+  <h1>Scan first.<br><span>Trust carefully.</span></h1>
+  <p class="muted">Inspect QR codes before visiting their destinations. QR Shield analyzes the content and explains potential warning signs.</p>
+</section>
+<div class="grid two">
+  <section class="panel">
+    <div class="panel-heading"><span class="step">01</span><div><h2>Upload a QR image</h2><p class="muted">PNG, JPG, WEBP or BMP · up to 5 MB</p></div></div>
+    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+      <label class="dropzone" for="qr_image"><span class="big-icon">▧</span><strong>Choose a QR image</strong><span class="muted">Select a file from your device</span></label>
+      <input id="qr_image" name="qr_image" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" required>
+      <button class="button primary full" type="submit">Analyze uploaded QR</button>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><span class="step">02</span><div><h2>Live camera scanner</h2><p class="muted">Camera access requires your permission</p></div></div>
+    <video id="camera" class="camera" autoplay muted playsinline allow="camera"></video>
+    <div class="button-row">
+      <button id="start-camera" class="button primary" type="button">Start camera</button>
+      <button id="stop-camera" class="button secondary" type="button" disabled>Stop</button>
+    </div>
+    <p id="camera-status" class="small muted" role="status">Camera is stopped. Your video is processed in your browser and is not recorded.</p>
+  </section>
+</div>
+<section class="panel recent">
+  <div class="panel-heading spread"><div><h2>Recent scans</h2><p class="muted">Latest local analysis results</p></div><a class="text-link" href="{{ url_for('history') }}">View history →</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table><thead><tr><th>Content</th><th>Risk</th><th>Source</th><th></th></tr></thead><tbody>
+  {% for item in recent %}<tr><td class="truncate">{{ item.content }}</td><td><span class="pill">{{ item.risk_level }}</span></td><td>{{ item.source }}</td><td><a href="{{ url_for('scan_detail', scan_id=item.id) }}">View</a></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty">No scans yet. Upload a sample QR image or start the camera.</div>{% endif %}
+</section>
+<div id="scan-result" class="panel hidden" aria-live="polite"></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Scan report · QR Shield{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">← Back to scanner</a>
+{% include "result_card.html" %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Scan history · QR Shield{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">← Back to scanner</a>
+<section class="panel">
+  <h1>Scan history</h1><p class="muted">Results stored in your local SQLite database.</p>
+  {% if scans %}<div class="table-wrap"><table><thead><tr><th>ID</th><th>Date (UTC)</th><th>Content</th><th>Risk</th><th>Source</th><th></th></tr></thead><tbody>
+  {% for item in scans %}<tr><td>{{ item.id }}</td><td>{{ item.created_at[:19] }}</td><td class="truncate">{{ item.content }}</td><td>{{ item.risk_level }}</td><td>{{ item.source }}</td><td><a href="{{ url_for('scan_detail', scan_id=item.id) }}">View</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty">No scan history is available.</div>{% endif %}
+</section>
+{% endblock %}

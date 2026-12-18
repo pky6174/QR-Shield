@@ -1,0 +1,14 @@
+<section class="panel report">
+  <div class="panel-heading spread"><div><div class="eyebrow">SCAN REPORT #{{ result.scan_id }}</div><h1>Analysis complete</h1></div><span class="risk">{{ result.risk_level }} · {{ result.risk_score }}/100</span></div>
+  <div class="field"><label>Extracted content</label><code>{{ result.original_content }}</code></div>
+  {% if result.domain %}<div class="field"><label>Domain</label><code>{{ result.domain }}</code></div>{% endif %}
+  <h2>Findings</h2>
+  {% for finding in result.findings %}<div class="finding {{ finding.severity }}"><strong>{{ finding.title }}</strong><p>{{ finding.detail }}</p></div>{% endfor %}
+  <h2>Threat intelligence</h2>
+  <div class="finding info"><strong>{{ result.threat_intelligence.provider }} · {{ result.threat_intelligence.verdict }}</strong><p>{{ result.threat_intelligence.details }}</p></div>
+  <p class="notice">A low score or no known threat match does not prove a URL is safe. QR Shield does not open links.</p>
+  <div class="button-row">
+    <a class="button primary" href="{{ url_for('certificate', scan_id=result.scan_id) }}">🏅 View Certificate</a>
+    <a class="button secondary" href="{{ url_for('download_report', scan_id=result.scan_id) }}">Download JSON report</a>
+  </div>
+</section>
